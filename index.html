@@ -1,0 +1,376 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans, sans-serif); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.wrap { padding: 1.5rem 0 2rem; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 1.5rem; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; }
+.stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 3px; }
+.stat-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.stat-sub { font-size: 10px; color: var(--color-text-secondary); margin-top: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--color-text-secondary); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.25rem; }
+button.tab { font-size: 12px; padding: 5px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+button.tab.on { font-weight: 500; }
+.tab-dsa.on { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+.tab-sd.on { background: #E1F5EE; color: #085041; border-color: #5DCAA5; }
+.tab-ml.on { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+.tab-llm.on { background: #FBEAF0; color: #72243E; border-color: #ED93B1; }
+.tab-all.on { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+@media (prefers-color-scheme: dark) {
+  .tab-dsa.on { background: #26215C; color: #CECBF6; border-color: #534AB7; }
+  .tab-sd.on { background: #04342C; color: #9FE1CB; border-color: #0F6E56; }
+  .tab-ml.on { background: #173404; color: #C0DD97; border-color: #3B6D11; }
+  .tab-llm.on { background: #4B1528; color: #F4C0D1; border-color: #993556; }
+}
+.week-head { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.wbadge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+.wbadge-dsa { background: #EEEDFE; color: #3C3489; }
+.wbadge-sd { background: #E1F5EE; color: #085041; }
+.wbadge-ml { background: #EAF3DE; color: #27500A; }
+.wbadge-llm { background: #FBEAF0; color: #72243E; }
+.wbadge-all { background: var(--color-background-info); color: var(--color-text-info); }
+@media (prefers-color-scheme: dark) {
+  .wbadge-dsa { background: #26215C; color: #CECBF6; }
+  .wbadge-sd { background: #04342C; color: #9FE1CB; }
+  .wbadge-ml { background: #173404; color: #C0DD97; }
+  .wbadge-llm { background: #4B1528; color: #F4C0D1; }
+}
+.wtitle { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+.wsub { font-size: 11px; color: var(--color-text-secondary); margin-left: auto; white-space: nowrap; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
+th { text-align: left; font-size: 10px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+td { padding: 9px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; color: var(--color-text-primary); line-height: 1.4; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--color-background-secondary); }
+.col-d { width: 36px; }
+.col-track { width: 22%; }
+.col-topic { width: 26%; }
+.col-do { width: 28%; }
+.col-link { width: 24%; }
+.pill { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 8px; margin: 1px 2px 1px 0; white-space: nowrap; }
+.p-dsa { background: #EEEDFE; color: #3C3489; }
+.p-sd { background: #E1F5EE; color: #085041; }
+.p-ml { background: #EAF3DE; color: #27500A; }
+.p-llm { background: #FBEAF0; color: #72243E; }
+.p-fin { background: var(--color-background-success); color: var(--color-text-success); }
+@media (prefers-color-scheme: dark) {
+  .p-dsa { background: #26215C; color: #CECBF6; }
+  .p-sd { background: #04342C; color: #9FE1CB; }
+  .p-ml { background: #173404; color: #C0DD97; }
+  .p-llm { background: #4B1528; color: #F4C0D1; }
+}
+a { color: var(--color-text-info); text-decoration: none; font-size: 11.5px; display: block; line-height: 1.6; }
+a:hover { text-decoration: underline; }
+.tip { border-left: 2px solid var(--color-border-info); padding: 10px 14px; margin-top: 1.25rem; border-radius: 0; background: var(--color-background-info); }
+.tip p { font-size: 12px; color: var(--color-text-info); line-height: 1.6; }
+.sec { display: none; }
+.sec.vis { display: block; }
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">30-day senior IT job-switch plan covering DSA, system design, ML, AI and LLMs with daily topics and study links</h2>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Duration</div><div class="stat-val">30</div><div class="stat-sub">days</div></div>
+  <div class="stat"><div class="stat-label">Daily effort</div><div class="stat-val">2–3</div><div class="stat-sub">hrs / day</div></div>
+  <div class="stat"><div class="stat-label">Tracks</div><div class="stat-val">5</div><div class="stat-sub">DSA · SD · ML · AI · LLM</div></div>
+  <div class="stat"><div class="stat-label">Target level</div><div class="stat-val">Sr / Staff</div><div class="stat-sub">16 yrs XP leverage</div></div>
+</div>
+
+<div class="legend">
+  <span class="leg"><span class="dot" style="background:#7F77DD"></span>DSA</span>
+  <span class="leg"><span class="dot" style="background:#1D9E75"></span>System Design</span>
+  <span class="leg"><span class="dot" style="background:#639922"></span>ML / AI</span>
+  <span class="leg"><span class="dot" style="background:#D4537E"></span>Gen AI / LLM</span>
+</div>
+
+<div class="tabs">
+  <button class="tab tab-dsa on" onclick="show('dsa',this)">Week 1 — DSA</button>
+  <button class="tab tab-sd" onclick="show('sd',this)">Week 2 — System Design</button>
+  <button class="tab tab-ml" onclick="show('ml',this)">Week 3 — ML & AI</button>
+  <button class="tab tab-llm" onclick="show('llm',this)">Week 4 — Gen AI & LLM</button>
+  <button class="tab tab-all" onclick="show('all',this)">All 30 days</button>
+</div>
+
+<div id="dsa" class="sec vis">
+  <div class="week-head">
+    <span class="wbadge wbadge-dsa">Days 1–7</span>
+    <span class="wtitle">DSA & coding patterns</span>
+    <span class="wsub">~2 hrs / day</span>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th class="col-d">Day</th><th class="col-topic">Topic</th><th class="col-do">What to practise</th><th class="col-link">Study links</th></tr>
+    <tr>
+      <td>1</td>
+      <td><span class="pill p-dsa">DSA</span>Arrays & sliding window</td>
+      <td>Two-sum, max subarray, buy/sell stock, container with water, product except self</td>
+      <td><a href="https://neetcode.io/roadmap" target="_blank">NeetCode roadmap ↗</a><a href="https://leetcode.com/tag/sliding-window/" target="_blank">LC sliding window ↗</a></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><span class="pill p-dsa">DSA</span>Two pointers & hashing</td>
+      <td>3-sum, valid anagram, group anagrams, longest substr without repeat</td>
+      <td><a href="https://leetcode.com/explore/learn/card/hash-table/" target="_blank">LC hash table card ↗</a><a href="https://www.youtube.com/c/NeetCode" target="_blank">NeetCode YouTube ↗</a></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><span class="pill p-dsa">DSA</span>Binary search</td>
+      <td>Rotated array, find peak, search 2D matrix, Koko bananas, minimum rotated</td>
+      <td><a href="https://leetcode.com/tag/binary-search/" target="_blank">LC binary search ↗</a><a href="https://cp-algorithms.com/num_methods/binary_search.html" target="_blank">CP Algorithms ↗</a></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><span class="pill p-dsa">DSA</span>Linked lists & stacks</td>
+      <td>Reverse list, LRU cache, valid parentheses, daily temperatures, min stack</td>
+      <td><a href="https://visualgo.net/en/list" target="_blank">VisuAlgo ↗</a><a href="https://neetcode.io/courses/dsa-for-beginners/0" target="_blank">NeetCode DSA course ↗</a></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><span class="pill p-dsa">DSA</span>Trees & BFS / DFS</td>
+      <td>Invert tree, level-order, LCA, right side view, serialize/deserialize</td>
+      <td><a href="https://leetcode.com/explore/learn/card/data-structure-tree/" target="_blank">LC tree card ↗</a><a href="https://www.youtube.com/c/NeetCode" target="_blank">NeetCode YouTube ↗</a></td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><span class="pill p-dsa">DSA</span>Graphs & union-find</td>
+      <td>Number of islands, clone graph, course schedule, Dijkstra shortest path</td>
+      <td><a href="https://cp-algorithms.com/graph/bfs.html" target="_blank">CP Algorithms graph ↗</a><a href="https://leetcode.com/tag/union-find/" target="_blank">LC union-find ↗</a></td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><span class="pill p-dsa">DSA</span>Dynamic programming</td>
+      <td>Climb stairs, coin change, LCS, edit distance, knapsack, word break</td>
+      <td><a href="https://www.youtube.com/watch?v=oBt53YbR9Kk" target="_blank">Alvin DP masterclass ↗</a><a href="https://leetcode.com/tag/dynamic-programming/" target="_blank">LC DP tag ↗</a></td>
+    </tr>
+  </table></div>
+  <div class="tip"><p>At 16 yrs exp skip most easy problems — target 70% mediums, 30% hards from the NeetCode 150. Time-box each problem to 20 min before reading the solution.</p></div>
+</div>
+
+<div id="sd" class="sec">
+  <div class="week-head">
+    <span class="wbadge wbadge-sd">Days 8–14</span>
+    <span class="wtitle">System design — senior depth</span>
+    <span class="wsub">~3 hrs / day</span>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th class="col-d">Day</th><th class="col-topic">Topic</th><th class="col-do">What to practise</th><th class="col-link">Study links</th></tr>
+    <tr>
+      <td>8</td>
+      <td><span class="pill p-sd">SD</span>Foundations</td>
+      <td>CAP theorem, consistency models, latency numbers, load balancing, CDN, DNS</td>
+      <td><a href="https://github.com/donnemartin/system-design-primer" target="_blank">System Design Primer ↗</a><a href="https://bytebytego.com" target="_blank">ByteByteGo ↗</a></td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><span class="pill p-sd">SD</span>Databases deep dive</td>
+      <td>SQL vs NoSQL, sharding, replication, indexing, ACID, distributed transactions</td>
+      <td><a href="https://use-the-index-luke.com" target="_blank">Use The Index Luke ↗</a><a href="https://www.youtube.com/c/ByteByteGo" target="_blank">ByteByteGo YouTube ↗</a></td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><span class="pill p-sd">SD</span>Caching & queues</td>
+      <td>Redis patterns, cache invalidation, write-through vs write-back, Kafka internals</td>
+      <td><a href="https://redis.io/docs/manual/patterns/" target="_blank">Redis patterns ↗</a><a href="https://kafka.apache.org/documentation/" target="_blank">Kafka docs ↗</a></td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><span class="pill p-sd">SD</span>URL shortener & rate limiter</td>
+      <td>Full design: functional reqs → HLD → component deep dive → bottlenecks</td>
+      <td><a href="https://www.educative.io/courses/grokking-modern-system-design-interview-for-engineers-managers" target="_blank">Grokking SD ↗</a><a href="https://systemdesign.one" target="_blank">systemdesign.one ↗</a></td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td><span class="pill p-sd">SD</span>Twitter feed & Uber</td>
+      <td>Fan-out on write vs read, geo-indexing, real-time location at scale</td>
+      <td><a href="https://interviewing.io/guides/system-design-interview" target="_blank">Interviewing.io guide ↗</a><a href="https://highscalability.com" target="_blank">High Scalability ↗</a></td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td><span class="pill p-sd">SD</span>YouTube & WhatsApp</td>
+      <td>Video transcoding pipeline, WebSockets, E2E encryption, blob storage</td>
+      <td><a href="https://www.youtube.com/c/ByteByteGo" target="_blank">ByteByteGo YouTube ↗</a><a href="https://highscalability.com" target="_blank">High Scalability ↗</a></td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td><span class="pill p-sd">SD</span>Microservices & SRE</td>
+      <td>Service mesh, circuit breakers, distributed tracing, SLO/SLA/SLI, on-call design</td>
+      <td><a href="https://sre.google/books/" target="_blank">Google SRE book (free) ↗</a><a href="https://microservices.io/patterns/" target="_blank">microservices.io ↗</a></td>
+    </tr>
+  </table></div>
+  <div class="tip"><p>Anchor every design with war stories from your 16 yrs. "At my last company we hit this exact bottleneck and solved it by…" is the senior IC signal interviewers actually look for.</p></div>
+</div>
+
+<div id="ml" class="sec">
+  <div class="week-head">
+    <span class="wbadge wbadge-ml">Days 15–21</span>
+    <span class="wtitle">Machine learning & applied AI</span>
+    <span class="wsub">~2–3 hrs / day</span>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th class="col-d">Day</th><th class="col-topic">Topic</th><th class="col-do">What to practise</th><th class="col-link">Study links</th></tr>
+    <tr>
+      <td>15</td>
+      <td><span class="pill p-ml">ML</span>ML foundations</td>
+      <td>Bias-variance, cross-validation, regularisation, feature engineering, pipelines</td>
+      <td><a href="https://www.coursera.org/learn/machine-learning" target="_blank">Andrew Ng ML (Coursera) ↗</a><a href="https://scikit-learn.org/stable/tutorial/" target="_blank">Sklearn tutorial ↗</a></td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td><span class="pill p-ml">ML</span>Classical algorithms</td>
+      <td>Linear/logistic regression, decision trees, random forest, XGBoost, SVM — intuition + trade-offs</td>
+      <td><a href="https://www.statlearning.com" target="_blank">ISLP book (free) ↗</a><a href="https://mlcourse.ai" target="_blank">mlcourse.ai ↗</a></td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td><span class="pill p-ml">ML</span>Deep learning basics</td>
+      <td>Backprop, Adam/SGD, CNNs, RNNs, batch norm, dropout — build a net in PyTorch</td>
+      <td><a href="https://course.fast.ai" target="_blank">fast.ai (free) ↗</a><a href="https://d2l.ai" target="_blank">Dive into Deep Learning ↗</a></td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td><span class="pill p-ml">ML</span>ML system design</td>
+      <td>Feature stores, model serving, A/B testing, data pipelines, MLOps lifecycle</td>
+      <td><a href="https://huyenchip.com/ml-interviews-book/" target="_blank">Chip Huyen ML interviews ↗</a><a href="https://www.mlsystemdesign.com" target="_blank">mlsystemdesign.com ↗</a></td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td><span class="pill p-ml">ML</span>Recommenders & search</td>
+      <td>Collaborative filtering, matrix factorisation, two-tower models, embedding retrieval</td>
+      <td><a href="https://developers.google.com/machine-learning/recommendation" target="_blank">Google recs course ↗</a><a href="https://eugeneyan.com/writing/system-design-for-discovery/" target="_blank">Eugene Yan blog ↗</a></td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td><span class="pill p-ml">ML</span>Evaluation & responsible AI</td>
+      <td>Precision/recall, AUC, calibration, fairness metrics, model cards, bias audits</td>
+      <td><a href="https://developers.google.com/machine-learning/crash-course" target="_blank">Google ML crash course ↗</a><a href="https://ai.google/responsibility/responsible-ai-practices/" target="_blank">Google responsible AI ↗</a></td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td><span class="pill p-ml">ML</span>Mock ML design interview</td>
+      <td>Design spam filter, fraud detection, search ranking — time yourself strictly</td>
+      <td><a href="https://www.interviewquery.com" target="_blank">Interview Query ↗</a><a href="https://www.deep-ml.com" target="_blank">deep-ml.com ↗</a></td>
+    </tr>
+  </table></div>
+  <div class="tip"><p>With a software background focus on MLOps + ML system design, not pure maths. Senior AI eng roles at FAANG value shipping and scaling models far more than deriving gradients from scratch.</p></div>
+</div>
+
+<div id="llm" class="sec">
+  <div class="week-head">
+    <span class="wbadge wbadge-llm">Days 22–30</span>
+    <span class="wtitle">Gen AI, LLMs & final blitz</span>
+    <span class="wsub">~3 hrs / day</span>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th class="col-d">Day</th><th class="col-topic">Topic</th><th class="col-do">What to practise</th><th class="col-link">Study links</th></tr>
+    <tr>
+      <td>22</td>
+      <td><span class="pill p-llm">LLM</span>Transformer architecture</td>
+      <td>Attention, multi-head attention, positional encoding — implement scaled dot-product in code</td>
+      <td><a href="https://jalammar.github.io/illustrated-transformer/" target="_blank">Illustrated Transformer ↗</a><a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank">Karpathy makemore ↗</a></td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td><span class="pill p-llm">LLM</span>Pre-training & fine-tuning</td>
+      <td>BERT vs GPT, instruction tuning, RLHF, LoRA, QLoRA, PEFT — run a small fine-tune on HF</td>
+      <td><a href="https://huggingface.co/learn/nlp-course/chapter1/1" target="_blank">HuggingFace NLP course ↗</a><a href="https://www.youtube.com/watch?v=t1UhBi4WA_M" target="_blank">Karpathy GPT-2 from scratch ↗</a></td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td><span class="pill p-llm">LLM</span>RAG & vector search</td>
+      <td>Chunking strategies, vector DBs (Pinecone, pgvector, Weaviate), hybrid search, reranking</td>
+      <td><a href="https://www.pinecone.io/learn/retrieval-augmented-generation/" target="_blank">Pinecone RAG guide ↗</a><a href="https://python.langchain.com/docs/tutorials/rag/" target="_blank">LangChain RAG tutorial ↗</a></td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td><span class="pill p-llm">LLM</span>LLM system design</td>
+      <td>Design: AI coding assistant, internal knowledge bot, LLM gateway with routing & cost control</td>
+      <td><a href="https://huyenchip.com/2023/04/11/llm-engineering.html" target="_blank">Chip Huyen LLM eng ↗</a><a href="https://www.deeplearning.ai/short-courses/" target="_blank">DeepLearning.AI short courses ↗</a></td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td><span class="pill p-llm">LLM</span>Agents & prompt engineering</td>
+      <td>ReAct, chain-of-thought, tool use, function calling, agentic loops, guardrails, evals</td>
+      <td><a href="https://www.promptingguide.ai" target="_blank">Prompting Guide ↗</a><a href="https://docs.anthropic.com/en/docs/build-with-claude/tool-use" target="_blank">Anthropic tool use docs ↗</a></td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td><span class="pill p-llm">LLM</span>LLMOps & production</td>
+      <td>Quantisation, speculative decoding, batching, cost tracking, observability, evals frameworks</td>
+      <td><a href="https://mlops.community" target="_blank">MLOps Community ↗</a><a href="https://www.deeplearning.ai/short-courses/" target="_blank">DeepLearning.AI ↗</a></td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td><span class="pill p-dsa">DSA</span><span class="pill p-sd">SD</span>Mock day 1</td>
+      <td>45 min timed DSA (2 mediums + 1 hard). 45 min system design mock. Record yourself.</td>
+      <td><a href="https://interviewing.io" target="_blank">interviewing.io ↗</a><a href="https://pramp.com" target="_blank">Pramp (free peers) ↗</a></td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td><span class="pill p-ml">ML</span><span class="pill p-llm">LLM</span>Mock day 2</td>
+      <td>ML system design mock (search ranking). 5 STAR behavioural stories from your 16-yr career.</td>
+      <td><a href="https://www.exponent.dev" target="_blank">Exponent ↗</a><a href="https://www.levels.fyi" target="_blank">Levels.fyi (comp data) ↗</a></td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td><span class="pill p-fin">Final</span>Apply & network</td>
+      <td>Fix weak spots. Polish resume + LinkedIn. Apply to 10 target roles. Ask 3 ex-colleagues for referrals.</td>
+      <td><a href="https://www.techinterviewhandbook.org/resume/" target="_blank">Tech Interview Handbook ↗</a><a href="https://www.linkedin.com/jobs/" target="_blank">LinkedIn Jobs ↗</a></td>
+    </tr>
+  </table></div>
+  <div class="tip"><p>Your 16 years is a multiplier. LLM eng roles at senior/staff level pay a premium for people who connect LLM capabilities to real production systems — lead with architecture decisions you've owned, not just code you've written.</p></div>
+</div>
+
+<div id="all" class="sec">
+  <div class="week-head">
+    <span class="wbadge wbadge-all">All 30 days</span>
+    <span class="wtitle">Full plan at a glance</span>
+  </div>
+  <div class="tbl-wrap"><table>
+    <tr><th class="col-d">Day</th><th class="col-track">Track</th><th class="col-topic">Topic</th><th class="col-link">Key resource</th></tr>
+    <tr><td>1</td><td><span class="pill p-dsa">DSA</span></td><td>Arrays & sliding window</td><td><a href="https://neetcode.io/roadmap" target="_blank">NeetCode roadmap ↗</a></td></tr>
+    <tr><td>2</td><td><span class="pill p-dsa">DSA</span></td><td>Two pointers & hashing</td><td><a href="https://leetcode.com/explore/learn/card/hash-table/" target="_blank">LC hash table card ↗</a></td></tr>
+    <tr><td>3</td><td><span class="pill p-dsa">DSA</span></td><td>Binary search</td><td><a href="https://leetcode.com/tag/binary-search/" target="_blank">LC binary search ↗</a></td></tr>
+    <tr><td>4</td><td><span class="pill p-dsa">DSA</span></td><td>Linked lists & stacks</td><td><a href="https://visualgo.net/en/list" target="_blank">VisuAlgo ↗</a></td></tr>
+    <tr><td>5</td><td><span class="pill p-dsa">DSA</span></td><td>Trees & BFS / DFS</td><td><a href="https://leetcode.com/explore/learn/card/data-structure-tree/" target="_blank">LC tree card ↗</a></td></tr>
+    <tr><td>6</td><td><span class="pill p-dsa">DSA</span></td><td>Graphs & union-find</td><td><a href="https://cp-algorithms.com/graph/bfs.html" target="_blank">CP Algorithms ↗</a></td></tr>
+    <tr><td>7</td><td><span class="pill p-dsa">DSA</span></td><td>Dynamic programming</td><td><a href="https://www.youtube.com/watch?v=oBt53YbR9Kk" target="_blank">Alvin DP masterclass ↗</a></td></tr>
+    <tr><td>8</td><td><span class="pill p-sd">SD</span></td><td>Foundations — CAP, LB, CDN</td><td><a href="https://github.com/donnemartin/system-design-primer" target="_blank">SD Primer ↗</a></td></tr>
+    <tr><td>9</td><td><span class="pill p-sd">SD</span></td><td>Databases — sharding, replication</td><td><a href="https://bytebytego.com" target="_blank">ByteByteGo ↗</a></td></tr>
+    <tr><td>10</td><td><span class="pill p-sd">SD</span></td><td>Caching & message queues</td><td><a href="https://redis.io/docs/manual/patterns/" target="_blank">Redis patterns ↗</a></td></tr>
+    <tr><td>11</td><td><span class="pill p-sd">SD</span></td><td>Design: URL shortener + rate limiter</td><td><a href="https://www.educative.io/courses/grokking-modern-system-design-interview-for-engineers-managers" target="_blank">Grokking SD ↗</a></td></tr>
+    <tr><td>12</td><td><span class="pill p-sd">SD</span></td><td>Design: Twitter feed + Uber</td><td><a href="https://systemdesign.one" target="_blank">systemdesign.one ↗</a></td></tr>
+    <tr><td>13</td><td><span class="pill p-sd">SD</span></td><td>Design: YouTube + WhatsApp</td><td><a href="https://highscalability.com" target="_blank">High Scalability ↗</a></td></tr>
+    <tr><td>14</td><td><span class="pill p-sd">SD</span></td><td>Microservices & SRE observability</td><td><a href="https://sre.google/books/" target="_blank">Google SRE book ↗</a></td></tr>
+    <tr><td>15</td><td><span class="pill p-ml">ML</span></td><td>ML foundations</td><td><a href="https://www.coursera.org/learn/machine-learning" target="_blank">Andrew Ng ML ↗</a></td></tr>
+    <tr><td>16</td><td><span class="pill p-ml">ML</span></td><td>Classical ML algorithms</td><td><a href="https://www.statlearning.com" target="_blank">ISLP book (free) ↗</a></td></tr>
+    <tr><td>17</td><td><span class="pill p-ml">ML</span></td><td>Deep learning & PyTorch</td><td><a href="https://course.fast.ai" target="_blank">fast.ai (free) ↗</a></td></tr>
+    <tr><td>18</td><td><span class="pill p-ml">ML</span></td><td>ML system design & MLOps</td><td><a href="https://huyenchip.com/ml-interviews-book/" target="_blank">Chip Huyen ↗</a></td></tr>
+    <tr><td>19</td><td><span class="pill p-ml">ML</span></td><td>Recommenders & embedding search</td><td><a href="https://eugeneyan.com/writing/system-design-for-discovery/" target="_blank">Eugene Yan ↗</a></td></tr>
+    <tr><td>20</td><td><span class="pill p-ml">ML</span></td><td>Evaluation & responsible AI</td><td><a href="https://developers.google.com/machine-learning/crash-course" target="_blank">Google ML crash course ↗</a></td></tr>
+    <tr><td>21</td><td><span class="pill p-ml">ML</span></td><td>Mock ML design interview</td><td><a href="https://www.interviewquery.com" target="_blank">Interview Query ↗</a></td></tr>
+    <tr><td>22</td><td><span class="pill p-llm">LLM</span></td><td>Transformer architecture</td><td><a href="https://jalammar.github.io/illustrated-transformer/" target="_blank">Illustrated Transformer ↗</a></td></tr>
+    <tr><td>23</td><td><span class="pill p-llm">LLM</span></td><td>Pre-training & fine-tuning (LoRA)</td><td><a href="https://huggingface.co/learn/nlp-course/chapter1/1" target="_blank">HuggingFace NLP course ↗</a></td></tr>
+    <tr><td>24</td><td><span class="pill p-llm">LLM</span></td><td>RAG & vector databases</td><td><a href="https://www.pinecone.io/learn/retrieval-augmented-generation/" target="_blank">Pinecone RAG guide ↗</a></td></tr>
+    <tr><td>25</td><td><span class="pill p-llm">LLM</span></td><td>LLM system design</td><td><a href="https://huyenchip.com/2023/04/11/llm-engineering.html" target="_blank">Chip Huyen LLM eng ↗</a></td></tr>
+    <tr><td>26</td><td><span class="pill p-llm">LLM</span></td><td>Agents, tool use & prompt engineering</td><td><a href="https://www.promptingguide.ai" target="_blank">Prompting Guide ↗</a></td></tr>
+    <tr><td>27</td><td><span class="pill p-llm">LLM</span></td><td>LLMOps & production serving</td><td><a href="https://mlops.community" target="_blank">MLOps Community ↗</a></td></tr>
+    <tr><td>28</td><td><span class="pill p-dsa">DSA</span><span class="pill p-sd">SD</span></td><td>Mock interview day 1 — DSA + SD</td><td><a href="https://interviewing.io" target="_blank">interviewing.io ↗</a></td></tr>
+    <tr><td>29</td><td><span class="pill p-ml">ML</span><span class="pill p-llm">LLM</span></td><td>Mock interview day 2 — ML + behavioural</td><td><a href="https://www.exponent.dev" target="_blank">Exponent ↗</a></td></tr>
+    <tr><td>30</td><td><span class="pill p-fin">Final</span></td><td>Weak spots + apply + referrals</td><td><a href="https://www.techinterviewhandbook.org" target="_blank">Tech Interview Handbook ↗</a></td></tr>
+  </table></div>
+</div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('vis'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id).classList.add('vis');
+  btn.classList.add('on');
+}
+</script>
